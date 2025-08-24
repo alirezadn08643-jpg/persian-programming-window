@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>پنجره برنامه‌نویسی فارسی</title>
+  <style>
+    :root { --bg:#0f172a; --panel:#111827; --muted:#94a3b8; --text:#e5e7eb; --accent:#22c55e; }
+    body{margin:0;background:#0b1020;color:var(--text);font-family:IRANSans, Vazirmatn, Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif}
+    .bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:var(--panel);padding:.75rem 1rem;position:sticky;top:0;border-bottom:1px solid #222}
+    .bar>*{background:#0b1328;border:1px solid #1f2937;color:var(--text);padding:.5rem .65rem;border-radius:.6rem;font-size:.9rem}
+    .bar select,.bar input[type="file"]{padding:.45rem .55rem}
+    .bar .spacer{flex:1}
+    .btn{cursor:pointer;transition:.2s}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.run{background:#12351f;border-color:#14532d}
+    .btn.run:hover{box-shadow:0 0 0 2px #14532d inset}
+    .wrap{display:grid;grid-template-columns:1fr 380px;gap:10px;padding:10px}
+    @media (max-width:1000px){.wrap{grid-template-columns:1fr}}
+    #editor{height:70vh;min-height:420px;border:1px solid #1f2937;border-radius:12px;overflow:hidden}
+    .panel{background:#0b1328;border:1px solid #1f2937;border-radius:12px;padding:12px}
+    .panel h3{margin:.2rem 0 1rem 0;font-size:1rem;color:var(--muted)}
+    #console{background:#000;min-height:180px;max-height:40vh;overflow:auto;padding:10px;border-radius:8px;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+    .tag{font-size:.8rem;color:#a5b4fc;background:#11153a;border:1px solid #1b235a;padding:.2rem .5rem;border-radius:6px}
+    footer{opacity:.8;text-align:center;padding:10px;font-size:.85rem}
+  </style>
+  <!-- Ace Editor CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.34.2/ace.js" integrity="sha512-TY5sVvF9o0YgR7Jm6XrEPhvZpH3mnVmfO4a4yN6H3r6I4B5mM5Qm4O5oQ7i+a7mQm7K8gqgqKz9G3q4o6b7bFQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.34.2/ext-language_tools.min.js" integrity="sha512-V8Xkqg4Tg1T0mQfQJ0p5Jx9i5n4lU4f1s3t4v2b2j2k1i0h9g8f7e6d5c4b3a2" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+<body>
+  <div class="bar">
+    <span class="tag">پنجره برنامه‌نویسی فارسی</span>
+    <label>زبان:
+      <select id="lang">
+        <option value="javascript">JavaScript (اجرا در مرورگر)</option>
+        <option value="python">Python (فقط ویرایش)</option>
+        <option value="c_cpp">C/C++ (فقط ویرایش)</option>
+        <option value="java">Java (فقط ویرایش)</option>
+        <option value="csharp">C# (فقط ویرایش)</option>
+        <option value="html">HTML</option>
+        <option value="css">CSS</option>
+        <option value="json">JSON</option>
+        <option value="markdown">Markdown</option>
+      </select>
+    </label>
+
+    <label>پوسته:
+      <select id="theme">
+        <option>monokai</option>
+        <option>dracula</option>
+        <option selected>one_dark</option>
+        <option>twilight</option>
+        <option>tomorrow_night</option>
+        <option>github_dark</option>
+        <option>solarized_dark</option>
+        <option>chaos</option>
+      </select>
+    </label>
+
+    <label>اندازهٔ قلم:
+      <select id="fontsize">
+        <option>12</option><option selected>14</option><option>16</option><option>18</option><option>20</option><option>24</option>
+      </select>
+    </label>
+
+    <label>جهت متن:
+      <select id="dir">
+        <option value="rtl" selected>راست‌به‌چپ</option>
+        <option value="ltr">چپ‌به‌راست</option>
+      </select>
+    </label>
+
+    <span class="spacer"></span>
+
+    <button class="btn run" id="runBtn">▶ اجرای کد</button>
+    <button class="btn" id="saveBtn">💾 ذخیره محلی</button>
+    <button class="btn" id="downloadBtn">⬇ دانلود فایل</button>
+    <label class="btn" for="fileInput" style="cursor:pointer">⬆ بارگذاری فایل</label>
+    <input id="fileInput" type="file" accept="*/*" style="display:none" />
+  </div>
+
+  <div class="wrap">
+    <div id="editor"></div>
+
+    <div class="panel">
+      <h3>خروجی / کنسول</h3>
+      <div id="console" aria-live="polite"></div>
+      <p style="margin-top:10px;color:#9ca3af;line-height:1.6">
+        نکته: به‌صورت پیش‌فرض فقط کد <b>جاوااسکریپت</b> در خود مرورگر اجرا می‌شود.
+        برای زبان‌های دیگر (مثل Python/C/Java) ویرایشگر کاملاً کاربردی است اما برای اجرا
+        باید از محیط اجراکنندهٔ آن زبان استفاده کنید (مانند سرور، IDE یا مفسر مربوطه).
+      </p>
+    </div>
+  </div>
+
+  <footer>ساخته‌شده با فناوری‌های عصر حاضر (HTML/JS + Ace). تمام رابط کاربری فارسی و پشتیبانی از راست‌به‌چپ.</footer>
+
+  <script>
+    // --- راه‌اندازی ویرایشگر ---
+    const editor = ace.edit("editor");
+    editor.setOptions({
+      enableBasicAutocompletion: true,
+      enableLiveAutocompletion: true,
+      enableSnippets: true,
+      wrap: true,
+      useSoftTabs: true,
+      tabSize: 2,
+      showPrintMargin: false
+    });
+    editor.session.setMode("ace/mode/javascript");
+    editor.setTheme("ace/theme/one_dark");
+    editor.setFontSize(14);
+    editor.renderer.setOption("rtlText", true);
+
+    // نمونه کد اولیه (فارسی)
+    const SAMPLE = `// سلام! 👋 این یک پنجرهٔ برنامه‌نویسی فارسی است.
+// دکمه «اجرای کد» را بزن تا خروجی را در «کنسول» ببینی.
+
+console.log("سلام دنیا 🌍");
+for (let i = 1; i <= 5; i++) {
+  console.log("شماره:", i);
+}
+
+// نکته: برای زبان‌های غیر از JS، این ویرایشگر برای نوشتن و ذخیره عالیه.
+// ولی اجرای مستقیم‌شان در مرورگر ممکن نیست.
+`;
+    const LS_KEY = "persian_ide_code
